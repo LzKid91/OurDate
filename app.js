@@ -27,11 +27,11 @@
   ];
 
   const DODGE_MESSAGES = [
-    "Ơ kìa, bấm nhầm nút hả cậu? 😜",
-    "Nút bên trái dễ thương hơn nhiều nè!",
-    "Nút này biết chạy trốn đó nha~ 💨",
-    "Đừng từ chối mà, đi ăn ngon lắm lun 🥺",
-    "Thôi chịu thua, bấm nút hồng đi mà 💖",
+    "Ơ kìa, chị bấm nhầm nút hả? 😜",
+    "Nút hồng bên kia dễ thương hơn nhiều đó chị ơi!",
+    "Nút này biết chạy trốn nè, không bấm được đâu ạ~ 💨",
+    "Đừng chê em mà, em buồn thật đấy 🥺",
+    "Không bấm từ chối được đâu chị ơi, đi với em nhé 💖",
   ];
 
   const state = {
@@ -45,6 +45,8 @@
     part2WasRandom: false,
     dodgeCount: 0,
     isSpinning: false,
+    fireworksRafId: null,
+    fireworksIntervalId: null,
   };
 
   // DOM helpers
@@ -173,29 +175,63 @@
       renderTimePreview();
     } else if (stepId === "step-part2") {
       updatePart2Header();
-    } else if (stepId === "step-summary") {
+    }
+
+    if (stepId === "step-summary") {
       renderFinalSummary();
-      launchConfetti();
+      startContinuousFireworks();
+    } else {
+      stopFireworks();
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Playful dodging button in Intro
+  // Playful dodging button in Intro — bounded inside introActions so it never clips
   function handleDodgeButton() {
-    const containerRect = els.introActions.getBoundingClientRect();
-    const maxShiftX = Math.max(55, Math.min(130, containerRect.width * 0.28));
-    const shiftX = (Math.random() > 0.5 ? 1 : -1) * (35 + Math.random() * maxShiftX);
-    const shiftY = (Math.random() > 0.5 ? 1 : -1) * (14 + Math.random() * 26);
+    const container = els.introActions;
+    const btn = els.btnDodgeInvite;
+    const containerRect = container.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
 
-    els.btnDodgeInvite.style.transform = `translate(${Math.round(shiftX)}px, ${Math.round(shiftY)}px)`;
-    const msgIndex = Math.min(state.dodgeCount, DODGE_MESSAGES.length - 1);
+    const maxLeft = Math.max(8, containerRect.width - btnRect.width - 8);
+    const maxTop = Math.max(8, containerRect.height - btnRect.height - 8);
+
+    const currentLeft = btn.style.position === "absolute"
+      ? parseFloat(btn.style.left) || 0
+      : btnRect.left - containerRect.left;
+    const currentTop = btn.style.position === "absolute"
+      ? parseFloat(btn.style.top) || 0
+      : btnRect.top - containerRect.top;
+
+    if (btn.style.position !== "absolute") {
+      btn.style.position = "absolute";
+      btn.style.left = `${Math.round(currentLeft)}px`;
+      btn.style.top = `${Math.round(currentTop)}px`;
+      btn.style.zIndex = "5";
+    }
+
+    let nextLeft = Math.random() * maxLeft;
+    let nextTop = Math.random() * maxTop;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const candidateLeft = 6 + Math.random() * Math.max(0, maxLeft - 6);
+      const candidateTop = 4 + Math.random() * Math.max(0, maxTop - 4);
+      const dist = Math.hypot(candidateLeft - currentLeft, candidateTop - currentTop);
+      if (dist >= 75 || attempt === 7) {
+        nextLeft = candidateLeft;
+        nextTop = candidateTop;
+        break;
+      }
+    }
+
+    window.requestAnimationFrame(() => {
+      btn.style.left = `${Math.round(nextLeft)}px`;
+      btn.style.top = `${Math.round(nextTop)}px`;
+    });
+
+    const msgIndex = state.dodgeCount % DODGE_MESSAGES.length;
     els.dodgeHint.textContent = DODGE_MESSAGES[msgIndex];
     state.dodgeCount += 1;
-
-    if (state.dodgeCount >= 4) {
-      els.btnDodgeInvite.textContent = "Thôi đi thì đi 🥺";
-    }
   }
 
   // Roulette helper for random options
@@ -238,8 +274,8 @@
 
     els.foodFeedback.classList.remove("is-hidden");
     els.foodFeedback.textContent = wasRandom
-      ? `🎲 Vũ trụ đã chốt giúp cậu món: ${foodName}! (Không ưng có thể bấm chọn lại nha)`
-      : `💖 Đã chọn món: ${foodName}`;
+      ? `🎲 Vũ trụ đã chốt giúp chị món: ${foodName}! (Chị chưa ưng có thể chọn lại nha)`
+      : `💖 Chị đã chọn món: ${foodName}`;
 
     els.btnNextFromFood.disabled = false;
     renderTimePreview();
@@ -253,21 +289,7 @@
       btn.type = "button";
       btn.className = "time-pill";
       btn.dataset.minutes = String(minutes);
-
-      const late = isLateSlot(minutes);
-      if (late) {
-        btn.classList.add("is-late-slot");
-      }
-
-      const label = document.createElement("span");
-      label.textContent = formatMinutes(minutes);
-
-      const tag = document.createElement("span");
-      tag.className = "time-pill-tag";
-      tag.textContent = late ? "Sát giờ phim" : "Đủ 3 phần";
-
-      btn.appendChild(label);
-      btn.appendChild(tag);
+      btn.textContent = formatMinutes(minutes);
       btn.addEventListener("click", () => selectStartTime(minutes, true));
       fragment.appendChild(btn);
     });
@@ -305,14 +327,13 @@
     const foodLabel = state.food || "Món đã chọn";
 
     if (start === null) {
-      els.previewModeBadge.textContent = "Chưa chọn giờ";
-      els.previewModeBadge.classList.remove("is-compact");
+      els.previewModeBadge.classList.add("is-hidden");
       els.lateNotice.classList.add("is-hidden");
       els.liveTimeline.innerHTML = `
         <li class="timeline-item">
           <span class="timeline-time">--:--</span>
           <div>
-            <div class="timeline-body-title">Chọn giờ ở trên để xem lịch trình tự động nha</div>
+            <div class="timeline-body-title">Chị chọn giờ ở trên để xem lịch trình tự động nha</div>
             <div class="timeline-body-sub">Ăn tối 1 tiếng • Phần 2 linh hoạt • Phim cố định 23:00</div>
           </div>
         </li>
@@ -323,8 +344,9 @@
     const dinnerEnd = start + DINNER_DURATION_MIN;
     const late = isLateSlot(start);
 
-    els.previewModeBadge.textContent = late ? "Bỏ Phần 2 (sát giờ)" : "Đủ 3 phần";
+    els.previewModeBadge.classList.toggle("is-hidden", !late);
     els.previewModeBadge.classList.toggle("is-compact", late);
+    els.previewModeBadge.textContent = late ? "Bỏ Phần 2 (sát giờ)" : "";
 
     const part2TimeText = `${formatMinutes(dinnerEnd)} – 23:00`;
     const part2ChoiceText = state.part2Place
@@ -375,7 +397,7 @@
 
     if (late) {
       els.lateNotice.textContent =
-        "💡 Vì cậu chọn sau 21:00 (sát giờ xem phim 23:00), tụi mình sẽ bỏ Phần 2 để ăn uống thong thả và di chuyển vừa kịp giờ chiếu nha!";
+        "💡 Vì chị chọn sau 21:00 (sát giờ xem phim 23:00), tụi mình sẽ bỏ Phần 2 để ăn uống thong thả và di chuyển vừa kịp giờ chiếu nhé ạ!";
       els.lateNotice.classList.remove("is-hidden");
     } else {
       els.lateNotice.classList.add("is-hidden");
@@ -387,7 +409,7 @@
     if (state.startTimeMin === null) return;
     const dinnerEnd = formatMinutes(state.startTimeMin + DINNER_DURATION_MIN);
     els.part2Kicker.textContent = `Phần 2 • ${dinnerEnd} – 23:00`;
-    els.part2Desc.textContent = `Ăn xong lúc ${dinnerEnd} vẫn còn thời gian chill trước giờ phim 23:00 — cậu thích đi đâu nè?`;
+    els.part2Desc.textContent = `Ăn xong lúc ${dinnerEnd} vẫn còn thời gian chill trước giờ phim 23:00 — chị thích đi đâu nè?`;
   }
 
   function showPart2Category(category) {
@@ -416,8 +438,8 @@
 
     els.part2Feedback.classList.remove("is-hidden");
     els.part2Feedback.textContent = wasRandom
-      ? `🎲 Random chốt Phần 2: ${type} tại ${place}!`
-      : `✨ Đã chọn Phần 2: ${type} tại ${place}`;
+      ? `🎲 Random chốt Phần 2: ${type} tại ${place} nè chị!`
+      : `✨ Chị đã chọn Phần 2: ${type} tại ${place}`;
 
     els.btnNextFromPart2.disabled = false;
   }
@@ -478,8 +500,8 @@
     els.finalTimeline.innerHTML = rows.join("");
 
     els.finalNote.textContent = late
-      ? "💌 Lưu ý nhỏ: Tụi mình xuất phát sau 21:00 nên sẽ đi thẳng từ quán ăn sang rạp cho thật thoải mái nha!"
-      : "💌 Lưu ý nhỏ: Cậu nhớ mang áo khoác mỏng nếu tối có gió nhé, mọi thứ còn lại cứ để mình lo!";
+      ? "💌 Lưu ý nhỏ: Tụi mình xuất phát sau 21:00 nên sẽ đi thẳng từ quán ăn sang rạp cho thật thoải mái nha chị!"
+      : "💌 Lưu ý nhỏ: Chị nhớ mang áo khoác mỏng nếu tối có gió nhé, mọi thứ còn lại cứ để em lo ạ!";
 
     els.copyStatus.textContent = "";
   }
@@ -504,7 +526,7 @@
     }
 
     lines.push("• Phần 3 (23:00): Xem phim đêm 🎬");
-    lines.push("Hẹn gặp cậu nha 💖");
+    lines.push("Em chờ tới lúc gặp chị nha 💖");
 
     return lines.join("\n");
   }
@@ -525,9 +547,9 @@
         document.execCommand("copy");
         document.body.removeChild(temp);
       }
-      els.copyStatus.textContent = "Đã copy lịch trình! Cậu paste gửi lại qua tin nhắn cho mình nhé 💖";
+      els.copyStatus.textContent = "Đã copy lịch trình! Chị paste gửi lại qua tin nhắn cho em nhé 💖";
     } catch {
-      els.copyStatus.textContent = "Không tự copy được, cậu chụp màn hình tấm vé này gửi mình nha 📸";
+      els.copyStatus.textContent = "Không tự copy được, chị chụp màn hình tấm vé này gửi em nha 📸";
     }
   }
 
@@ -549,13 +571,18 @@
   }
 
   function resetAll() {
+    stopFireworks();
     state.food = null;
     state.foodWasRandom = false;
     state.startTimeMin = null;
     state.dodgeCount = 0;
 
+    els.btnDodgeInvite.style.position = "";
+    els.btnDodgeInvite.style.left = "";
+    els.btnDodgeInvite.style.top = "";
+    els.btnDodgeInvite.style.zIndex = "";
     els.btnDodgeInvite.style.transform = "";
-    els.btnDodgeInvite.textContent = "Hông đi đâu 😜";
+    els.btnDodgeInvite.textContent = "Chị chê (em buồn lắm) 🥺";
     els.dodgeHint.textContent = "";
 
     els.foodCards.forEach((c) => c.classList.remove("is-selected"));
@@ -572,74 +599,199 @@
     goToStep("step-intro");
   }
 
-  // Lightweight confetti celebration on final step
-  function launchConfetti() {
+  // Continuous celebratory fireworks on final step
+  function stopFireworks() {
+    if (state.fireworksRafId !== null) {
+      window.cancelAnimationFrame(state.fireworksRafId);
+      state.fireworksRafId = null;
+    }
+    if (state.fireworksIntervalId !== null) {
+      window.clearInterval(state.fireworksIntervalId);
+      state.fireworksIntervalId = null;
+    }
+    const canvas = els.confettiCanvas;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function startContinuousFireworks() {
+    stopFireworks();
+
     const canvas = els.confettiCanvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    function syncSize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    syncSize();
 
-    const colors = ["#e4577b", "#ff9a76", "#ffd166", "#9b87f5", "#ff6b9d"];
-    const pieces = Array.from({ length: 75 }, () => ({
-      x: Math.random() * canvas.width,
-      y: -20 - Math.random() * 140,
-      w: 6 + Math.random() * 6,
-      h: 8 + Math.random() * 8,
-      vx: (Math.random() - 0.5) * 3.5,
-      vy: 2.5 + Math.random() * 4,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.16,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: 1,
-    }));
+    const palette = [
+      "#ff4d79",
+      "#ff85a1",
+      "#ffb347",
+      "#ffd166",
+      "#a084e8",
+      "#5ce1e6",
+      "#ff6b6b",
+      "#ffffff",
+    ];
+    const rockets = [];
+    const sparks = [];
 
-    let frame = 0;
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let alive = false;
-
-      pieces.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.rot += p.vRot;
-        if (frame > 95) {
-          p.alpha = Math.max(0, p.alpha - 0.025);
-        }
-
-        if (p.alpha > 0 && p.y < canvas.height + 30) {
-          alive = true;
-          ctx.save();
-          ctx.globalAlpha = p.alpha;
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        }
-      });
-
-      frame += 1;
-      if (alive && frame < 180) {
-        window.requestAnimationFrame(draw);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function createBurst(cx, cy, baseColor) {
+      const count = 42;
+      const secondaryColor = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 5.2;
+        sparks.push({
+          x: cx,
+          y: cy,
+          prevX: cx,
+          prevY: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: 1.8 + Math.random() * 2.2,
+          color: i % 3 === 0 ? secondaryColor : baseColor,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.01,
+          twinkle: Math.random() > 0.45,
+        });
       }
     }
 
-    window.requestAnimationFrame(draw);
+    function launchRocket(immediateBurst) {
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        syncSize();
+      }
+      const x = canvas.width * (0.12 + Math.random() * 0.76);
+      const targetY = canvas.height * (0.14 + Math.random() * 0.42);
+      const color = palette[Math.floor(Math.random() * palette.length)];
+
+      if (immediateBurst) {
+        createBurst(x, targetY, color);
+        return;
+      }
+
+      rockets.push({
+        x,
+        y: canvas.height + 10,
+        targetY,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: -(8.5 + Math.random() * 4.5),
+        color,
+      });
+    }
+
+    // Initial celebratory volley
+    launchRocket(true);
+    window.setTimeout(() => {
+      if (state.currentStepId === "step-summary") launchRocket(true);
+    }, 220);
+    window.setTimeout(() => {
+      if (state.currentStepId === "step-summary") launchRocket(true);
+    }, 450);
+
+    state.fireworksIntervalId = window.setInterval(() => {
+      if (state.currentStepId !== "step-summary") {
+        stopFireworks();
+        return;
+      }
+      launchRocket(false);
+      if (Math.random() > 0.45) {
+        launchRocket(false);
+      }
+    }, 680);
+
+    function frame() {
+      if (state.currentStepId !== "step-summary") {
+        stopFireworks();
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = rockets.length - 1; i >= 0; i -= 1) {
+        const r = rockets[i];
+        const prevX = r.x;
+        const prevY = r.y;
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += 0.14;
+
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(r.x, r.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (r.y <= r.targetY || r.vy >= -1.2) {
+          createBurst(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const s = sparks[i];
+        s.prevX = s.x;
+        s.prevY = s.y;
+        s.vx *= 0.97;
+        s.vy *= 0.97;
+        s.vy += 0.065;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= s.decay;
+
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        const drawAlpha = s.twinkle && Math.random() > 0.72 ? s.alpha * 0.4 : s.alpha;
+        ctx.save();
+        ctx.globalAlpha = drawAlpha;
+        ctx.strokeStyle = s.color;
+        ctx.fillStyle = s.color;
+        ctx.lineWidth = s.radius;
+        ctx.beginPath();
+        ctx.moveTo(s.prevX, s.prevY);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      state.fireworksRafId = window.requestAnimationFrame(frame);
+    }
+
+    state.fireworksRafId = window.requestAnimationFrame(frame);
   }
 
   function bindEvents() {
     // Intro
     els.btnAcceptInvite.addEventListener("click", () => goToStep("step-food"));
-    els.btnDodgeInvite.addEventListener("mouseenter", handleDodgeButton);
-    els.btnDodgeInvite.addEventListener("click", (event) => {
-      event.preventDefault();
+
+    const triggerDodge = (event) => {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       handleDodgeButton();
-    });
+    };
+    els.btnDodgeInvite.addEventListener("mouseenter", triggerDodge);
+    els.btnDodgeInvite.addEventListener("pointerdown", triggerDodge);
+    els.btnDodgeInvite.addEventListener("touchstart", triggerDodge, { passive: false });
+    els.btnDodgeInvite.addEventListener("click", triggerDodge);
 
     // Back buttons
     $$("[data-back]").forEach((btn) => {
@@ -671,7 +823,7 @@
         state.startTimeMin = null;
         $$("#time-pills .time-pill").forEach((p) => p.classList.remove("is-selected"));
         els.timeError.textContent =
-          "Khung giờ hợp lệ là từ 18:00 đến 22:00 nhé (vì ăn mất 1 tiếng và 23:00 xem phim rồi)!";
+          "Khung giờ hợp lệ là từ 18:00 đến 22:00 nha chị (vì ăn mất 1 tiếng và 23:00 xem phim rồi ạ)!";
         els.timeError.classList.remove("is-hidden");
         els.btnNextFromTime.disabled = true;
         renderTimePreview();

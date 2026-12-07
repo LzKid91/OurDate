@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thiệp Mời Đi Date ✨</title>
-  <meta name="description" content="Một lời mời nho nhỏ để tụi mình cùng đi ăn, dạo phố và xem phim lúc 23h." />
+  <meta name="description" content="Một lời mời nho nhỏ để chị và em cùng đi ăn, dạo phố rồi đi xem phim nhé ạ." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -45,20 +45,19 @@
           <div class="envelope-heart">💖</div>
         </div>
         <h1 class="hero-title">
-          Ê cậu ơi,<br />
-          <span class="accent-italic">mình đi date một buổi nhé?</span>
+          Chị ơi em chờ mãi cơ hội của em mới tới rồi đây,<br />
+          <span class="accent-italic">chị đi date với em nhé?</span>
         </h1>
         <p class="hero-subtitle">
-          Tụi mình sẽ có kèo <strong>đi ăn ngon</strong>, lượn nhẹ trước giờ G rồi cùng <strong>xem phim lúc 23:00</strong>.
-          Cậu chỉ cần bấm chọn vài thứ nhỏ xíu thôi, mọi thứ còn lại để mình lo!
+          Tụi mình sẽ <strong>đi ăn</strong> rồi <strong>đi dạo chút</strong> để hiểu nhau thêm nha, rồi sẽ <strong>đi xem phim ạ</strong>.
         </p>
 
         <div id="intro-actions" class="intro-actions">
           <button id="btn-accept-invite" type="button" class="btn btn-primary btn-lg">
-            Đi chứ, nghe hấp dẫn đó! 💖
+            Đi luông (thích em này lắm rùi) 💖
           </button>
-          <button id="btn-dodge-invite" type="button" class="btn btn-ghost btn-dodge">
-            Hông đi đâu 😜
+          <button id="btn-dodge-invite" type="button" class="btn btn-ghost btn-dodge" tabindex="-1">
+            Chị chê (em buồn lắm) 🥺
           </button>
         </div>
         <p id="dodge-hint" class="dodge-hint" aria-live="polite"></p>
@@ -67,9 +66,9 @@
       <!-- STEP 1: FOOD CHOICE -->
       <div id="step-food" class="step">
         <span class="step-kicker">Phần 1 • Thời lượng 1 tiếng</span>
-        <h2 class="step-title">Bụng đói thì khó mà lãng mạn — cậu muốn ăn gì nè?</h2>
+        <h2 class="step-title">Bụng đói thì khó mà lãng mạn — chị muốn ăn gì nè?</h2>
         <p class="step-desc">
-          Chọn 1 món cậu thấy thèm nhất, hoặc để "vũ trụ" quay random giúp cậu nếu đang phân vân nhé.
+          Chị chọn 1 món chị thấy thèm nhất, hoặc để "vũ trụ" quay random giúp chị nếu đang phân vân nhé ạ.
         </p>
 
         <div id="food-grid" class="option-grid">
@@ -108,7 +107,7 @@
 
         <button id="btn-random-food" type="button" class="btn btn-random">
           <span class="dice-icon" aria-hidden="true">🎲</span>
-          <span>Không biết chọn gì — Random món giúp tui!</span>
+          <span>Không biết chọn gì — Random món giúp chị nha!</span>
         </button>
 
         <div id="food-feedback" class="selection-banner is-hidden"></div>
@@ -124,9 +123,9 @@
       <!-- STEP 2: TIME PICKER + LIVE DYNAMIC SCHEDULE -->
       <div id="step-time" class="step">
         <span class="step-kicker">Khung giờ xuất phát • Từ 18:00</span>
-        <h2 class="step-title">Cậu có thể bắt đầu đi từ mấy giờ?</h2>
+        <h2 class="step-title">Chị có thể bắt đầu đi từ mấy giờ ạ?</h2>
         <p class="step-desc">
-          Lịch trình sẽ tự động tính theo giờ cậu chọn (ăn 1 tiếng, phim cố định lúc <strong>23:00</strong>).
+          Lịch trình sẽ tự động tính theo giờ chị chọn (ăn 1 tiếng, phim cố định lúc <strong>23:00</strong> ạ).
         </p>
 
         <div class="time-section">
@@ -151,8 +150,8 @@
 
         <div id="live-preview" class="live-preview">
           <div class="live-preview-header">
-            <span>🗓️ Lịch trình dự kiến của tụi mình</span>
-            <span id="preview-mode-badge" class="mode-badge">Đủ 3 phần</span>
+            <span>🗓️ Lịch trình dự kiến của chị em mình</span>
+            <span id="preview-mode-badge" class="mode-badge is-hidden"></span>
           </div>
           <ol id="live-timeline" class="timeline-list">
             <!-- Populated by app.js -->
@@ -171,9 +170,9 @@
       <!-- STEP 3: PART 2 CHOICE (CAFE OR WALK) -->
       <div id="step-part2" class="step">
         <span id="part2-kicker" class="step-kicker">Phần 2 • Trước giờ phim 23:00</span>
-        <h2 class="step-title">Ăn xong vẫn còn thời gian chill, mình đi đâu tiếp?</h2>
+        <h2 class="step-title">Ăn xong vẫn còn thời gian chill, chị em mình đi đâu tiếp ạ?</h2>
         <p id="part2-desc" class="step-desc">
-          Chọn đi cafe trò chuyện, đi dạo hóng gió hoặc bấm random nếu cậu lười nghĩ nè.
+          Chọn đi cafe trò chuyện, đi dạo hóng gió hoặc bấm random nếu chị chưa biết chọn đâu nè.
         </p>
 
         <div class="category-tabs" role="tablist" aria-label="Chọn loại hoạt động phần 2">
@@ -256,7 +255,7 @@
 
         <button id="btn-random-part2-all" type="button" class="btn btn-random">
           <span class="dice-icon" aria-hidden="true">🎲</span>
-          <span>Không biết chọn gì — Random cả Phần 2 giúp tui!</span>
+          <span>Không biết chọn gì — Random cả Phần 2 giúp chị nha!</span>
         </button>
 
         <div id="part2-feedback" class="selection-banner is-hidden"></div>
@@ -275,7 +274,7 @@
           <span class="ticket-stamp">CONFIRMED 💖</span>
           <h2 class="step-title">Kèo Date Đã Được Chốt!</h2>
           <p class="step-desc">
-            Dưới đây là tấm vé lịch trình riêng của tụi mình. Cậu bấm nút copy bên dưới gửi lại cho mình là xong nha!
+            Dưới đây là tấm vé lịch trình riêng của chị em mình. Chị bấm nút copy bên dưới gửi lại cho em là xong nha ạ!
           </p>
         </div>
 
@@ -303,7 +302,7 @@
 
         <div class="summary-actions">
           <button id="btn-copy-plan" type="button" class="btn btn-primary btn-lg">
-            📋 Copy lịch trình gửi lại cho mình
+            📋 Copy lịch trình gửi lại cho em
           </button>
           <button id="btn-restart" type="button" class="btn btn-ghost">
             🔄 Chọn lại từ đầu
@@ -314,7 +313,7 @@
     </section>
 
     <footer class="app-footer">
-      Made with 💖 & một chút tinh nghịch dành riêng cho buổi hẹn này
+      Made with 💖 & một chút tinh nghịch dành riêng cho chị
     </footer>
   </main>
 
