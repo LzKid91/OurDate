@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Đi Date ✨</title>
+  <meta name="description" content="Một lời mời nho nhỏ để tụi mình cùng đi ăn, dạo phố và xem phim lúc 23h." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <div id="floating-particles" class="floating-particles"></div>
+  </div>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Date Night Planner</span>
+      </div>
+      <div id="progress-wrap" class="progress-wrap is-hidden" aria-label="Tiến độ">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="progress-label" class="progress-label">Bước 1/3</span>
+      </div>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <!-- STEP 0: INTRO -->
+      <div id="step-intro" class="step is-active">
+        <div class="intro-badge">💌 Thiệp mời bí mật</div>
+        <div class="intro-envelope" aria-hidden="true">
+          <div class="envelope-heart">💖</div>
+        </div>
+        <h1 class="hero-title">
+          Ê cậu ơi,<br />
+          <span class="accent-italic">mình đi date một buổi nhé?</span>
+        </h1>
+        <p class="hero-subtitle">
+          Tụi mình sẽ có kèo <strong>đi ăn ngon</strong>, lượn nhẹ trước giờ G rồi cùng <strong>xem phim lúc 23:00</strong>.
+          Cậu chỉ cần bấm chọn vài thứ nhỏ xíu thôi, mọi thứ còn lại để mình lo!
+        </p>
+
+        <div id="intro-actions" class="intro-actions">
+          <button id="btn-accept-invite" type="button" class="btn btn-primary btn-lg">
+            Đi chứ, nghe hấp dẫn đó! 💖
+          </button>
+          <button id="btn-dodge-invite" type="button" class="btn btn-ghost btn-dodge">
+            Hông đi đâu 😜
+          </button>
+        </div>
+        <p id="dodge-hint" class="dodge-hint" aria-live="polite"></p>
+      </div>
+
+      <!-- STEP 1: FOOD CHOICE -->
+      <div id="step-food" class="step">
+        <span class="step-kicker">Phần 1 • Thời lượng 1 tiếng</span>
+        <h2 class="step-title">Bụng đói thì khó mà lãng mạn — cậu muốn ăn gì nè?</h2>
+        <p class="step-desc">
+          Chọn 1 món cậu thấy thèm nhất, hoặc để "vũ trụ" quay random giúp cậu nếu đang phân vân nhé.
+        </p>
+
+        <div id="food-grid" class="option-grid">
+          <button type="button" class="option-card" data-food="Ăn ốc">
+            <span class="option-emoji" aria-hidden="true">🐚</span>
+            <span class="option-content">
+              <span class="option-name">Ăn ốc</span>
+              <span class="option-meta">Lể ốc, chấm mắm gừng, tám chuyện rôm rả</span>
+            </span>
+          </button>
+
+          <button type="button" class="option-card" data-food="Đồ nướng">
+            <span class="option-emoji" aria-hidden="true">🥩</span>
+            <span class="option-content">
+              <span class="option-name">Đồ nướng</span>
+              <span class="option-meta">Xèo xèo thơm lừng, ấm bụng hết nấc</span>
+            </span>
+          </button>
+
+          <button type="button" class="option-card" data-food="Mì cay">
+            <span class="option-emoji" aria-hidden="true">🌶️</span>
+            <span class="option-content">
+              <span class="option-name">Mì cay</span>
+              <span class="option-meta">Vừa thổi vừa ăn, thử thách độ chịu cay</span>
+            </span>
+          </button>
+
+          <button type="button" class="option-card" data-food="Bún phở">
+            <span class="option-emoji" aria-hidden="true">🍜</span>
+            <span class="option-content">
+              <span class="option-name">Bún phở</span>
+              <span class="option-meta">Nhẹ nhàng, thanh đạm mà vẫn ngon xỉu</span>
+            </span>
+          </button>
+        </div>
+
+        <button id="btn-random-food" type="button" class="btn btn-random">
+          <span class="dice-icon" aria-hidden="true">🎲</span>
+          <span>Không biết chọn gì — Random món giúp tui!</span>
+        </button>
+
+        <div id="food-feedback" class="selection-banner is-hidden"></div>
+
+        <div class="step-nav">
+          <button type="button" class="btn btn-ghost" data-back="step-intro">← Quay lại</button>
+          <button id="btn-next-from-food" type="button" class="btn btn-primary" disabled>
+            Tiếp theo: Chọn giờ →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: TIME PICKER + LIVE DYNAMIC SCHEDULE -->
+      <div id="step-time" class="step">
+        <span class="step-kicker">Khung giờ xuất phát • Từ 18:00</span>
+        <h2 class="step-title">Cậu có thể bắt đầu đi từ mấy giờ?</h2>
+        <p class="step-desc">
+          Lịch trình sẽ tự động tính theo giờ cậu chọn (ăn 1 tiếng, phim cố định lúc <strong>23:00</strong>).
+        </p>
+
+        <div class="time-section">
+          <div class="time-pills-label">Chọn nhanh khung giờ:</div>
+          <div id="time-pills" class="time-pills" role="group" aria-label="Chọn giờ bắt đầu">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="custom-time-row">
+            <label for="custom-time-input" class="custom-time-label">Hoặc nhập giờ lẻ (18:00 – 22:00):</label>
+            <input
+              id="custom-time-input"
+              type="time"
+              min="18:00"
+              max="22:00"
+              step="300"
+              class="custom-time-input"
+            />
+          </div>
+          <p id="time-error" class="inline-error is-hidden"></p>
+        </div>
+
+        <div id="live-preview" class="live-preview">
+          <div class="live-preview-header">
+            <span>🗓️ Lịch trình dự kiến của tụi mình</span>
+            <span id="preview-mode-badge" class="mode-badge">Đủ 3 phần</span>
+          </div>
+          <ol id="live-timeline" class="timeline-list">
+            <!-- Populated by app.js -->
+          </ol>
+          <p id="late-notice" class="late-notice is-hidden"></p>
+        </div>
+
+        <div class="step-nav">
+          <button type="button" class="btn btn-ghost" data-back="step-food">← Quay lại</button>
+          <button id="btn-next-from-time" type="button" class="btn btn-primary" disabled>
+            Tiếp theo →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: PART 2 CHOICE (CAFE OR WALK) -->
+      <div id="step-part2" class="step">
+        <span id="part2-kicker" class="step-kicker">Phần 2 • Trước giờ phim 23:00</span>
+        <h2 class="step-title">Ăn xong vẫn còn thời gian chill, mình đi đâu tiếp?</h2>
+        <p id="part2-desc" class="step-desc">
+          Chọn đi cafe trò chuyện, đi dạo hóng gió hoặc bấm random nếu cậu lười nghĩ nè.
+        </p>
+
+        <div class="category-tabs" role="tablist" aria-label="Chọn loại hoạt động phần 2">
+          <button
+            id="tab-cafe"
+            type="button"
+            class="category-tab"
+            data-category="cafe"
+            role="tab"
+            aria-selected="false"
+          >
+            <span class="tab-emoji" aria-hidden="true">☕</span>
+            <span>Đi Cafe</span>
+          </button>
+          <button
+            id="tab-walk"
+            type="button"
+            class="category-tab"
+            data-category="walk"
+            role="tab"
+            aria-selected="false"
+          >
+            <span class="tab-emoji" aria-hidden="true">🌙</span>
+            <span>Đi Dạo</span>
+          </button>
+        </div>
+
+        <div id="suboptions-cafe" class="suboptions-panel is-hidden">
+          <div class="suboptions-title">Chọn quán cafe nè:</div>
+          <div class="option-grid option-grid-2">
+            <button type="button" class="option-card" data-part2-type="Đi cafe" data-place="Tiny Cafe">
+              <span class="option-emoji" aria-hidden="true">🪴</span>
+              <span class="option-content">
+                <span class="option-name">Tiny Cafe</span>
+                <span class="option-meta">Góc nhỏ xinh xắn, ấm áp cực hợp tâm sự</span>
+              </span>
+            </button>
+            <button type="button" class="option-card" data-part2-type="Đi cafe" data-place="Nhà Gỗ">
+              <span class="option-emoji" aria-hidden="true">🏡</span>
+              <span class="option-content">
+                <span class="option-name">Nhà Gỗ</span>
+                <span class="option-meta">Mộc mạc, nhẹ nhàng, chill trước giờ phim</span>
+              </span>
+            </button>
+          </div>
+          <button id="btn-random-cafe" type="button" class="btn btn-random btn-random-sm">
+            <span class="dice-icon" aria-hidden="true">🎲</span>
+            <span>Random quán cafe (Tiny Cafe / Nhà Gỗ)</span>
+          </button>
+        </div>
+
+        <div id="suboptions-walk" class="suboptions-panel is-hidden">
+          <div class="suboptions-title">Chọn nơi đi dạo hóng gió:</div>
+          <div class="option-grid option-grid-2">
+            <button
+              type="button"
+              class="option-card"
+              data-part2-type="Đi dạo"
+              data-place="Công viên Thiên văn học"
+            >
+              <span class="option-emoji" aria-hidden="true">🌌</span>
+              <span class="option-content">
+                <span class="option-name">Công viên Thiên văn học</span>
+                <span class="option-meta">Đường dạo rộng rãi, ngắm bầu trời đêm siêu thơ</span>
+              </span>
+            </button>
+            <button type="button" class="option-card" data-part2-type="Đi dạo" data-place="Hồ Văn Quán">
+              <span class="option-emoji" aria-hidden="true">🌊</span>
+              <span class="option-content">
+                <span class="option-name">Hồ Văn Quán</span>
+                <span class="option-meta">Gió hồ mát rượi, dạo bộ nhâm nhi nhẹ nhàng</span>
+              </span>
+            </button>
+          </div>
+          <button id="btn-random-walk" type="button" class="btn btn-random btn-random-sm">
+            <span class="dice-icon" aria-hidden="true">🎲</span>
+            <span>Random chỗ đi dạo (Thiên văn học / Hồ Văn Quán)</span>
+          </button>
+        </div>
+
+        <button id="btn-random-part2-all" type="button" class="btn btn-random">
+          <span class="dice-icon" aria-hidden="true">🎲</span>
+          <span>Không biết chọn gì — Random cả Phần 2 giúp tui!</span>
+        </button>
+
+        <div id="part2-feedback" class="selection-banner is-hidden"></div>
+
+        <div class="step-nav">
+          <button type="button" class="btn btn-ghost" data-back="step-time">← Quay lại</button>
+          <button id="btn-next-from-part2" type="button" class="btn btn-primary" disabled>
+            Chốt lịch trình ✨
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: FINAL DATE TICKET -->
+      <div id="step-summary" class="step">
+        <div class="ticket-header">
+          <span class="ticket-stamp">CONFIRMED 💖</span>
+          <h2 class="step-title">Kèo Date Đã Được Chốt!</h2>
+          <p class="step-desc">
+            Dưới đây là tấm vé lịch trình riêng của tụi mình. Cậu bấm nút copy bên dưới gửi lại cho mình là xong nha!
+          </p>
+        </div>
+
+        <div class="date-ticket">
+          <div class="ticket-top">
+            <div>
+              <div class="ticket-label">DATE BOARDING PASS</div>
+              <div class="ticket-route">Ăn ngon → Chill đêm → Phim 23:00</div>
+            </div>
+            <div class="ticket-icon" aria-hidden="true">🎟️</div>
+          </div>
+
+          <div class="ticket-divider" aria-hidden="true">
+            <span class="notch notch-left"></span>
+            <span class="dashed-line"></span>
+            <span class="notch notch-right"></span>
+          </div>
+
+          <ol id="final-timeline" class="final-timeline">
+            <!-- Populated by app.js -->
+          </ol>
+
+          <div id="final-note" class="final-note"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-copy-plan" type="button" class="btn btn-primary btn-lg">
+            📋 Copy lịch trình gửi lại cho mình
+          </button>
+          <button id="btn-restart" type="button" class="btn btn-ghost">
+            🔄 Chọn lại từ đầu
+          </button>
+        </div>
+        <p id="copy-status" class="copy-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Made with 💖 & một chút tinh nghịch dành riêng cho buổi hẹn này
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
